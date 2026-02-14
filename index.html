@@ -8,10 +8,10 @@
     :root{
       --bg1:#120018;
       --bg2:#2a0038;
+
       --card:#ffffff0f;
       --card2:#ffffff14;
       --text:#fff;
-      --muted:#ffffffb3;
 
       --yes:#28c76f;
       --yesGlow:#6bffb0;
@@ -23,7 +23,6 @@
 
     *{box-sizing:border-box}
     html,body{height:100%; margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";}
-
     body{
       color:var(--text);
       overflow:hidden;
@@ -67,23 +66,18 @@
       border: 1px solid #ffffff1c;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 34px 26px 30px;
+      padding: 34px 26px 34px;
       text-align:center;
       backdrop-filter: blur(10px);
       position:relative;
     }
 
     .title{
-      font-size: clamp(26px, 3.4vw, 40px);
+      font-size: clamp(28px, 3.6vw, 44px);
       line-height:1.15;
-      margin: 0 0 10px;
-      letter-spacing: .2px;
-    }
-
-    .subtitle{
       margin: 0 0 22px;
-      color: var(--muted);
-      font-size: 15px;
+      letter-spacing: .2px;
+      white-space: pre-line;
     }
 
     .btnRow{
@@ -92,22 +86,23 @@
       justify-content:center;
       align-items:center;
       flex-wrap:wrap;
-      margin-top: 6px;
-      position:relative;
-      min-height: 64px;
+      margin-top: 0;
+      position:relative; /* needed when No becomes absolute */
+      min-height: 62px;
     }
 
     button{
-      border: none;
+      border:none;
       border-radius: 999px;
       padding: 14px 22px;
       font-size: 18px;
-      font-weight: 700;
+      font-weight: 800;
       cursor:pointer;
-      transition: transform .18s ease, filter .18s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease;
-      will-change: transform, filter;
+      transition: transform .18s ease, filter .18s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease, left .18s ease, top .18s ease;
+      will-change: transform, filter, left, top;
       user-select:none;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     #yesBtn{
@@ -124,15 +119,7 @@
       background: var(--no);
       color:#2b000b;
       box-shadow: 0 10px 26px rgba(255,77,109,.22);
-      position: relative; /* will be changed to fixed by JS for free movement */
-      transform: translate(0,0);
-    }
-
-    .hint{
-      margin-top: 18px;
-      font-size: 13px;
-      color: #ffffffb8;
-      opacity:.9;
+      position: static; /* starts in normal flow */
     }
 
     /* Success overlay */
@@ -172,67 +159,26 @@
       align-items:center;
       justify-content:center;
       flex-direction:column;
-      gap: 14px;
+      gap: 10px;
       padding: 24px;
       text-align:center;
       animation: popIn .7s cubic-bezier(.2,1.2,.2,1) forwards;
       transform: scale(.6);
       opacity: 0;
     }
-
     @keyframes popIn{
       to {transform: scale(1); opacity: 1;}
     }
 
-    .heart{
-      width: min(340px, 70vw);
-      aspect-ratio: 1/1;
-      position:relative;
-      transform: rotate(-45deg);
-      background: #ff4d6d;
-      border-radius: 18% 18% 12% 12%;
-      box-shadow: 0 30px 80px rgba(255,77,109,.35);
+    .heartSvg{
+      width: min(520px, 82vw);
+      height: auto;
+      filter: drop-shadow(0 26px 70px rgba(255,77,109,.30));
       animation: beat 1.2s ease-in-out infinite;
-      filter: drop-shadow(0 0 26px rgba(255,77,109,.25));
     }
-    .heart:before,
-    .heart:after{
-      content:"";
-      position:absolute;
-      width:100%;
-      height:100%;
-      background:#ff4d6d;
-      border-radius:50%;
-    }
-    .heart:before{top:-50%; left:0;}
-    .heart:after{left:50%; top:0;}
-
     @keyframes beat{
-      0%,100% {transform: rotate(-45deg) scale(1);}
-      50% {transform: rotate(-45deg) scale(1.04);}
-    }
-
-    .yay{
-      position:absolute;
-      inset:0;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      transform: rotate(45deg);
-      font-size: clamp(42px, 7vw, 76px);
-      font-weight: 900;
-      color:#fff;
-      text-shadow: 0 8px 24px rgba(0,0,0,.35);
-      letter-spacing: 1px;
-    }
-
-    .smallNote{
-      position:relative;
-      z-index:6;
-      margin:0;
-      color:#ffffffd6;
-      font-weight:600;
-      letter-spacing:.2px;
+      0%,100% {transform: scale(1);}
+      50% {transform: scale(1.03);}
     }
 
     .fadeOut{
@@ -242,9 +188,8 @@
       to {opacity:0; transform: translateY(6px) scale(.98);}
     }
 
-    /* Respect reduced motion */
     @media (prefers-reduced-motion: reduce){
-      .sparkle, .heart, .heartWrap{animation:none !important;}
+      .sparkle, .heartWrap, .heartSvg{animation:none !important;}
       button{transition:none !important;}
     }
   </style>
@@ -252,27 +197,49 @@
 <body>
   <div class="sparkle" aria-hidden="true"></div>
 
-  <div class="wrap">
+  <div class="wrap" id="wrap">
     <div class="card" id="card">
-      <h1 class="title">Mailin Börga aka wifey, will you be my Valentine?</h1>
-      <p class="subtitle">Choose wisely 😌</p>
+      <h1 class="title">Mailin Börga (wifey),
+will you be my Valentine?</h1>
 
       <div class="btnRow" id="btnRow">
         <button id="yesBtn" type="button">Yes</button>
         <button id="noBtn" type="button">No</button>
       </div>
-
-      <div class="hint" id="hint">Tip: the "No" button is suspiciously shy.</div>
     </div>
   </div>
 
   <div id="success" role="dialog" aria-modal="true" aria-label="Celebration">
     <canvas id="fireworks"></canvas>
+
     <div class="heartWrap">
-      <div class="heart">
-        <div class="yay">YAY!!</div>
-      </div>
-      <p class="smallNote">Happy Valentine’s 💘</p>
+      <!-- SVG heart so text never gets clipped -->
+      <svg class="heartSvg" viewBox="0 0 500 430" xmlns="http://www.w3.org/2000/svg" aria-label="Heart">
+        <defs>
+          <radialGradient id="heartGrad" cx="35%" cy="30%" r="80%">
+            <stop offset="0%" stop-color="#ff7a94"/>
+            <stop offset="55%" stop-color="#ff4d6d"/>
+            <stop offset="100%" stop-color="#ff2f57"/>
+          </radialGradient>
+        </defs>
+
+        <path
+          d="M250 410
+             C 120 340, 30 255, 30 160
+             C 30 85, 80 35, 150 35
+             C 200 35, 235 62, 250 90
+             C 265 62, 300 35, 350 35
+             C 420 35, 470 85, 470 160
+             C 470 255, 380 340, 250 410 Z"
+          fill="url(#heartGrad)"
+        />
+
+        <text x="250" y="210" text-anchor="middle" fill="#ffffff" font-weight="900"
+              style="font-size:44px; text-shadow: 0 6px 18px rgba(0,0,0,.25);">
+          <tspan x="250" dy="0">Wise choice honey</tspan>
+          <tspan x="250" dy="56" style="font-size:30px; font-weight:800;">Happy Valentine’s 💘</tspan>
+        </text>
+      </svg>
     </div>
   </div>
 
@@ -282,140 +249,160 @@
       const noBtn = document.getElementById("noBtn");
       const btnRow = document.getElementById("btnRow");
       const card = document.getElementById("card");
-      const hint = document.getElementById("hint");
+      const wrap = document.getElementById("wrap");
 
-      // State for "Yes" growth
-      let yesBoost = 0; // increases each time "No" evades
+      // Yes growth state
+      let yesBoost = 0;
       const YES_MAX_BOOST = 10;
 
-      // Ensure the "No" button can move freely on the page (not constrained by layout)
-      // We'll switch it to fixed and seed its initial position to match current layout.
-      function seedNoButtonPosition() {
-        const rect = noBtn.getBoundingClientRect();
-        noBtn.style.position = "fixed";
-        noBtn.style.left = rect.left + "px";
-        noBtn.style.top = rect.top + "px";
-        noBtn.style.margin = "0";
-      }
+      // "No" starts normally, then switches to absolute only when evasion begins
+      let escapeMode = false;
+      let noPos = { left: 0, top: 0 };
 
-      // Keep buttons aligned at load before we switch No to fixed
-      window.addEventListener("load", () => {
-        seedNoButtonPosition();
-        // Add a little instruction for mobile
-        if (matchMedia("(pointer: coarse)").matches) {
-          hint.textContent = 'Tip: try tapping "No".';
-        }
-      });
-
-      // Helper: clamp values
       function clamp(n, min, max) {
         return Math.max(min, Math.min(max, n));
       }
 
-      // Move the "No" button away from the pointer
-      function moveNoAway(pointerX, pointerY) {
+      function applyYesBoost() {
+        const scale = 1 + yesBoost * 0.06;
+        const bright = 1 + yesBoost * 0.06;
+        const glow = 0.18 + yesBoost * 0.06;
+
+        yesBtn.style.transform = `scale(${scale.toFixed(3)})`;
+        yesBtn.style.filter = `brightness(${bright.toFixed(2)})`;
+        yesBtn.style.boxShadow =
+          `0 12px 30px rgba(40,199,111,${glow.toFixed(2)}), 0 0 ${Math.min(44, 12 + yesBoost * 4)}px rgba(107,255,176,${(glow*0.7).toFixed(2)})`;
+      }
+
+      function enterEscapeMode() {
+        if (escapeMode) return;
+
+        // Freeze current "No" position so it starts exactly where it was next to "Yes"
+        const rowRect = btnRow.getBoundingClientRect();
+        const noRect = noBtn.getBoundingClientRect();
+
+        noPos.left = noRect.left - rowRect.left;
+        noPos.top = noRect.top - rowRect.top;
+
+        noBtn.style.position = "absolute";
+        noBtn.style.left = noPos.left + "px";
+        noBtn.style.top = noPos.top + "px";
+        noBtn.style.margin = "0";
+
+        escapeMode = true;
+      }
+
+      function moveNoSlightlyAway(pointerX, pointerY) {
+        // Make sure we keep movement subtle but always out of reach
+        const rowRect = btnRow.getBoundingClientRect();
         const rect = noBtn.getBoundingClientRect();
+
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
 
         let dx = centerX - pointerX;
         let dy = centerY - pointerY;
 
-        // If pointer is exactly on center, nudge randomly
         if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) {
           dx = (Math.random() - 0.5);
           dy = (Math.random() - 0.5);
         }
 
-        // Normalize direction
         const len = Math.hypot(dx, dy) || 1;
         dx /= len;
         dy /= len;
 
-        // Choose a step size
-        const step = 140 + Math.random() * 140;
+        // Small step so it "moves away a little"
+        const step = 90 + Math.random() * 35;
 
-        let newLeft = rect.left + dx * step;
-        let newTop  = rect.top  + dy * step;
+        // Current left/top relative to btnRow
+        const currentLeft = rect.left - rowRect.left;
+        const currentTop = rect.top - rowRect.top;
 
-        // Keep within viewport with padding
-        const pad = 12;
+        let newLeft = currentLeft + dx * step;
+        let newTop = currentTop + dy * step;
+
+        // Keep inside viewport (not just inside the row)
+        const pad = 10;
         const vw = window.innerWidth;
         const vh = window.innerHeight;
 
-        newLeft = clamp(newLeft, pad, vw - rect.width - pad);
-        newTop  = clamp(newTop,  pad, vh - rect.height - pad);
+        // Convert proposed absolute position in viewport space, then clamp, then convert back
+        let proposedViewportLeft = rowRect.left + newLeft;
+        let proposedViewportTop = rowRect.top + newTop;
 
-        // Apply smoothly
-        noBtn.style.transition = "left .22s ease, top .22s ease, transform .22s ease";
+        proposedViewportLeft = clamp(proposedViewportLeft, pad, vw - rect.width - pad);
+        proposedViewportTop  = clamp(proposedViewportTop,  pad, vh - rect.height - pad);
+
+        newLeft = proposedViewportLeft - rowRect.left;
+        newTop  = proposedViewportTop - rowRect.top;
+
         noBtn.style.left = newLeft + "px";
         noBtn.style.top = newTop + "px";
-        noBtn.style.transform = `rotate(${(Math.random()*10 - 5).toFixed(2)}deg)`;
-
-        // Boost "Yes"
-        yesBoost = clamp(yesBoost + 1, 0, YES_MAX_BOOST);
-        applyYesBoost();
       }
 
-      function applyYesBoost() {
-        // scale up gradually
-        const scale = 1 + yesBoost * 0.06;
-        // brighten + glow
-        const bright = 1 + yesBoost * 0.06;
-
-        yesBtn.style.transform = `scale(${scale.toFixed(3)})`;
-        yesBtn.style.filter = `brightness(${bright.toFixed(2)})`;
-
-        const glow = 0.18 + yesBoost * 0.06;
-        yesBtn.style.boxShadow = `0 12px 30px rgba(40,199,111,${glow.toFixed(2)}), 0 0 ${Math.min(44, 12 + yesBoost * 4)}px rgba(107,255,176,${(glow*0.7).toFixed(2)})`;
-      }
-
-      // Trigger evasion when pointer is near No
-      function handlePointerMove(e) {
+      function shouldEvade(pointerX, pointerY) {
         const rect = noBtn.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dist = Math.hypot(cx - pointerX, cy - pointerY);
+
+        // Tight threshold so "No" only starts moving when the pointer gets close
+        return dist < 120;
+      }
+
+      function handlePointerMove(e) {
         const x = e.clientX;
         const y = e.clientY;
 
-        // Distance from pointer to center
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const dist = Math.hypot(cx - x, cy - y);
+        if (!escapeMode) {
+          if (shouldEvade(x, y)) enterEscapeMode();
+          else return;
+        }
 
-        // Threshold expands slightly as Yes grows (more teasing)
-        const threshold = 120;
+        if (shouldEvade(x, y)) {
+          moveNoSlightlyAway(x, y);
 
-        if (dist < threshold) {
-          moveNoAway(x, y);
+          yesBoost = clamp(yesBoost + 1, 0, YES_MAX_BOOST);
+          applyYesBoost();
         }
       }
 
       // Desktop: mouse move
       window.addEventListener("mousemove", handlePointerMove, { passive: true });
 
-      // Mobile: on touch start near/over No, move it away
-      // pointerdown is nice across devices
+      // Mobile: if they try to tap No, it runs away (only then it becomes absolute)
       noBtn.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         const p = (e.touches && e.touches[0]) ? e.touches[0] : e;
-        moveNoAway(p.clientX, p.clientY);
+
+        if (!escapeMode) enterEscapeMode();
+        moveNoSlightlyAway(p.clientX, p.clientY);
+
+        yesBoost = clamp(yesBoost + 1, 0, YES_MAX_BOOST);
+        applyYesBoost();
       });
 
-      // Also move away if someone tries to focus it via keyboard
+      // Also avoid keyboard focus
       noBtn.addEventListener("focus", () => {
         const rect = noBtn.getBoundingClientRect();
-        moveNoAway(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        if (!escapeMode) enterEscapeMode();
+        moveNoSlightlyAway(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+        yesBoost = clamp(yesBoost + 1, 0, YES_MAX_BOOST);
+        applyYesBoost();
       });
 
-      // YES click -> celebration
+      // YES click: celebration
       yesBtn.addEventListener("click", () => {
         card.classList.add("fadeOut");
         setTimeout(() => {
-          document.querySelector(".wrap").style.display = "none";
+          wrap.style.display = "none";
           showCelebration();
         }, 280);
       });
 
-      // Fireworks implementation
+      // Fireworks
       const success = document.getElementById("success");
       const canvas = document.getElementById("fireworks");
       const ctx = canvas.getContext("2d");
@@ -430,7 +417,6 @@
       }
       window.addEventListener("resize", resizeCanvas);
 
-      // Particle system
       const particles = [];
       const bursts = [];
       let running = false;
@@ -470,6 +456,7 @@
             y: rand(window.innerHeight * 0.12, window.innerHeight * 0.55)
           });
         }
+        bursts.sort((a, b) => a.t - b.t);
       }
 
       function draw() {
@@ -477,25 +464,24 @@
 
         ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-        // Soft fade for trails
+        // Trails
         ctx.fillStyle = "rgba(0,0,0,0.20)";
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
         const now = performance.now();
 
-        // Fire new bursts when time comes
         while (bursts.length && now >= bursts[0].t) {
           const b = bursts.shift();
           makeBurst(b.x, b.y);
         }
 
-        // Occasionally add more bursts after initial set
         if (now - startTime > 2500 && Math.random() < 0.06) {
-          makeBurst(rand(window.innerWidth * 0.2, window.innerWidth * 0.8),
-                    rand(window.innerHeight * 0.12, window.innerHeight * 0.55));
+          makeBurst(
+            rand(window.innerWidth * 0.2, window.innerWidth * 0.8),
+            rand(window.innerHeight * 0.12, window.innerHeight * 0.55)
+          );
         }
 
-        // Update particles
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.age += 1;
@@ -526,13 +512,14 @@
         running = true;
         startTime = performance.now();
         scheduleBursts();
-        bursts.sort((a, b) => a.t - b.t);
 
-        // Start with a few immediate bursts
+        // A few immediate bursts
         for (let i = 0; i < 4; i++) {
           setTimeout(() => {
-            makeBurst(rand(window.innerWidth * 0.2, window.innerWidth * 0.8),
-                      rand(window.innerHeight * 0.12, window.innerHeight * 0.5));
+            makeBurst(
+              rand(window.innerWidth * 0.2, window.innerWidth * 0.8),
+              rand(window.innerHeight * 0.12, window.innerHeight * 0.5)
+            );
           }, i * 180);
         }
 
